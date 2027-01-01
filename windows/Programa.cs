@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -11,25 +12,45 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Agenda 2027")]
-[assembly: AssemblyProduct("Agenda 2027")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyTitle("Agenda")]
+[assembly: AssemblyProduct("Agenda")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 static class Programa
 {
-    [DllImport("user32", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string classe, string titulo);
     [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32")] static extern bool ShowWindow(IntPtr h, int modo);
     [DllImport("user32")] static extern bool IsIconic(IntPtr h);
 
-    /// <summary>Uso: Agenda2027.exe [--pasta caminho]</summary>
+    /// <summary>A versão 1.0 usava a pasta Agenda2027. Traz os dados dela; se não der agora, continua usando a antiga.</summary>
+    static string EscolherPasta(string antiga, string nova)
+    {
+        if (Directory.Exists(Path.Combine(nova, "Agendas")) || !Directory.Exists(Path.Combine(antiga, "Agendas"))) return nova;
+        try { Directory.Move(antiga, nova); return nova; }
+        catch (IOException) { return antiga; }
+        catch (UnauthorizedAccessException) { return antiga; }
+    }
+
+    static void MostrarOutra()
+    {
+        using (Process eu = Process.GetCurrentProcess())
+            foreach (Process p in Process.GetProcessesByName(eu.ProcessName))
+            {
+                if (p.Id == eu.Id || p.MainWindowHandle == IntPtr.Zero) continue;
+                if (IsIconic(p.MainWindowHandle)) ShowWindow(p.MainWindowHandle, 9);
+                SetForegroundWindow(p.MainWindowHandle);
+                return;
+            }
+    }
+
+    /// <summary>Uso: Agenda.exe [--pasta caminho]</summary>
     [STAThread]
     static void Main(string[] args)
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        string raiz = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Agenda2027");
-        if (args.Length == 2 && args[0] == "--pasta") raiz = Path.GetFullPath(args[1]);
+        string dados = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string raiz = args.Length == 2 && args[0] == "--pasta" ? Path.GetFullPath(args[1]) : EscolherPasta(Path.Combine(dados, "Agenda2027"), Path.Combine(dados, "Agenda"));
 
         string id;
         using (var h = SHA256.Create()) id = BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(raiz.ToLowerInvariant()))).Replace("-", "");
@@ -39,9 +60,7 @@ static class Programa
         {
             if (!primeira)
             {
-                IntPtr j = FindWindow(null, Janela.Titulo);
-                if (IsIconic(j)) ShowWindow(j, 9);
-                SetForegroundWindow(j);
+                MostrarOutra();
                 return;
             }
             try { Application.Run(new Janela(raiz)); }
@@ -52,7 +71,7 @@ static class Programa
 
 sealed class Janela : Form
 {
-    public const string Titulo = "Agenda 2027";
+    public const string Titulo = "Agenda";
     const string Origem = "https://agenda.invalid/";
     const string Cabecalhos = "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\nContent-Type: ";
 

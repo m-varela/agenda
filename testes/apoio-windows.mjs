@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as esperar } from 'node:timers/promises';
 
-export const exe = fileURLToPath(new URL('../dist/Agenda2027.exe', import.meta.url));
+export const exe = fileURLToPath(new URL('../dist/Agenda.exe', import.meta.url));
 
 export async function iniciarApp(raiz) {
   const porta = 20000 + Math.floor(Math.random() * 20000);

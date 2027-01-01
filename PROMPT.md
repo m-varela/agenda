@@ -1,4 +1,4 @@
-# Projeto: Agenda 2027 (offline, criptografada, sem instalar nada)
+# Projeto: Agenda (offline, criptografada, sem instalar nada)
 
 Construa uma agenda pessoal simples e leve para Windows (.exe) e Android (.apk).
 Cada agenda é um arquivo criptografado aberto com senha, como no KeePass. Não há
@@ -63,7 +63,7 @@ Agendas:
 - Avisar que o nome da agenda fica visível sem a senha
 
 Calendário:
-- Visão mensal; abre no dia atual se for 2027, senão em janeiro de 2027
+- Visão mensal; abre no dia atual, em qualquer ano
 - Navegação livre entre meses e anos, botão "Hoje", semana começa no domingo
 - Indicar os dias que têm anotações
 

@@ -5,7 +5,7 @@ Android. Números em big-endian.
 
 | Posição | Tamanho | Campo |
 |---|---|---|
-| 0 | 8 | Assinatura `AGENDA27` (ASCII) |
+| 0 | 8 | Assinatura `AGENDA27` (ASCII); é fixa e não tem relação com o ano |
 | 8 | 2 | Versão do formato: 1 |
 | 10 | 4 | Iterações do PBKDF2 |
 | 14 | 16 | Salt aleatório |

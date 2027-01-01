@@ -20,6 +20,11 @@ test('aplicativo Windows de ponta a ponta', { skip: !existsSync(exe) && 'compile
   let app = await iniciarApp(raiz);
   t.after(async () => { app.proc.kill(); await esperar(500); await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); });
   const erroDoDialogo = (texto) => app.ate(`document.querySelector('dialog .erro')?.textContent.includes(${JSON.stringify(texto)})`);
+  const irParaJaneiro = async () => { // de 2027, para o teste não depender do dia em que roda
+    const d = new Date(), n = (2027 - d.getFullYear()) * 12 - d.getMonth();
+    for (let i = 0; i < Math.abs(n); i++) await app.js(`document.querySelector('[data-meses="${Math.sign(n)}"]').click()`);
+    assert.equal(await app.js(`document.getElementById('mes').textContent`), 'janeiro de 2027');
+  };
   let falhou = false; // as etapas dependem umas das outras: para na primeira falha
   const passo = (nome, f) => t.test(nome, { skip: falhou, timeout: 40000 }, async () => { try { await f(); } catch (e) { falhou = true; throw e; } });
   const editar = () => `import('./sanitizar.js').then((s) => s.paraHtml(s.sanitizar(document.querySelector('.texto'))))`; // como seria salvo
@@ -34,11 +39,14 @@ test('aplicativo Windows de ponta a ponta', { skip: !existsSync(exe) && 'compile
     await app.campo('senha2', 'curta'); await app.enter(); await erroDoDialogo('Senha curta');
     await app.campo('senha', SENHA); await app.campo('senha2', SENHA); await app.foto('2-nova'); await app.enter();
     await app.ate(`document.body.dataset.tela === 'calendario'`);
-    assert.equal(await app.js(`document.getElementById('mes').textContent`), 'janeiro de 2027');
+    const hoje = new Date();
+    assert.equal(await app.js(`document.querySelector('#dias [aria-pressed=true]').classList.contains('hoje')`), true, 'abre no dia atual');
+    assert.equal(await app.js(`document.getElementById('mes').textContent`), `${hoje.toLocaleDateString('pt-BR', { month: 'long' })} de ${hoje.getFullYear()}`);
     assert.deepEqual(await readdir(join(raiz, 'Agendas')), ['Família.agenda']);
   });
 
   await passo('escreve com formatação, tarefas e desfazer, e salva sozinho', async () => {
+    await irParaJaneiro();
     await app.clicar(`[...document.querySelectorAll('#dias button:not(.fora)')][14]`);
     await app.ctrl('n');
     await app.escrever('Viagem à praia 😀');
@@ -228,6 +236,7 @@ test('aplicativo Windows de ponta a ponta', { skip: !existsSync(exe) && 'compile
     const pequenos = `[...document.querySelectorAll('button, input, select')].filter((e) => e.offsetParent && (e.offsetHeight < 44 || e.offsetWidth < 42)).map((e) => e.id + e.textContent + e.offsetWidth + 'x' + e.offsetHeight)`;
     const larga = 'document.documentElement.scrollWidth > innerWidth';
     for (const tela of ['calendario', 'dia', 'nota']) {
+      if (tela === 'dia') await irParaJaneiro();
       if (tela === 'dia') await app.clicar(`[...document.querySelectorAll('#dias button:not(.fora)')][14]`);
       if (tela === 'nota') await app.clicar(`document.querySelector('#anotacoes button')`);
       await app.ate(`document.body.dataset.tela === '${tela}'`);

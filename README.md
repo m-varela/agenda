@@ -1,4 +1,4 @@
-# Agenda 2027
+# Agenda
 
 Agenda pessoal para Windows e Android. Cada agenda é um arquivo criptografado,
 aberto com senha. Não há login, servidor, nuvem, telemetria nem atualização
@@ -6,7 +6,7 @@ automática. O app Android não pede nenhuma permissão, nem a de internet.
 
 ## Usar
 
-- **Windows:** abra `Agenda2027.exe`. Não precisa instalar. Como ele não tem
+- **Windows:** abra `Agenda.exe`. Não precisa instalar. Como ele não tem
   assinatura digital paga, o SmartScreen pode mostrar um aviso em outro PC.
 - **Android (8 ou mais novo):** copie o `.apk` para o celular, abra e autorize a
   instalação. O "Android System WebView" precisa ser da versão 92 ou mais nova.
@@ -31,8 +31,9 @@ Atalhos: `Ctrl+N` nova anotação, `Ctrl+F` busca, `Ctrl+L` bloquear,
 
 ## Onde ficam os arquivos
 
-- Windows: `%LOCALAPPDATA%\Agenda2027\Agendas`. Para usar outra pasta:
-  `Agenda2027.exe --pasta "D:\Minha pasta"`.
+- Windows: `%LOCALAPPDATA%\Agenda\Agendas`. Os dados da versão 1.0, que ficavam
+  em `Agenda2027`, são trazidos na primeira abertura. Para usar outra pasta:
+  `Agenda.exe --pasta "D:\Minha pasta"`.
 - Android: área interna do app, inacessível a outros apps.
 
 ## Compilar
@@ -43,7 +44,7 @@ Tudo é local e offline. Nada é baixado.
 powershell -ExecutionPolicy Bypass -File .\build-windows.ps1
 ```
 
-Usa o compilador C# que já vem no Windows e gera `dist\Agenda2027.exe`.
+Usa o compilador C# que já vem no Windows e gera `dist\Agenda.exe`.
 
 Para o Android, crie a chave de assinatura uma única vez:
 
@@ -51,7 +52,7 @@ Para o Android, crie a chave de assinatura uma única vez:
 powershell -ExecutionPolicy Bypass -File .\criar-chave.ps1
 ```
 
-Ela fica em `%USERPROFILE%\agenda2027-chave.p12`, fora do repositório. **Guarde uma
+Ela fica em `%USERPROFILE%\agenda-chave.p12`, fora do repositório. **Guarde uma
 cópia do arquivo e da senha.** Sem os dois, não dá para atualizar o app já
 instalado; seria preciso desinstalar, o que apaga as agendas do celular.
 
@@ -59,10 +60,10 @@ instalado; seria preciso desinstalar, o que apaga as agendas do celular.
 powershell -ExecutionPolicy Bypass -File .\build-android.ps1
 ```
 
-Gera `dist\Agenda2027.apk`. Requer o Android SDK (build-tools 35.0.0 e
+Gera `dist\Agenda.apk`. Requer o Android SDK (build-tools 35.0.0 e
 android-35) e um JDK 11 ou superior; o script encontra o do Minecraft ou o
-indicado em `JAVA_HOME`. Com `-Teste`, usa uma chave descartável e gera um app
-separado, que pode ser instalado ao lado do definitivo.
+indicado em `JAVA_HOME`. Com `-Conferir`, só
+verifica se tudo compila, sem pedir a chave nem gerar o APK.
 
 Antes de publicar uma nova versão, aumente `versionCode` em
 `android/AndroidManifest.xml`.

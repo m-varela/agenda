@@ -1,8 +1,7 @@
-﻿# Gera dist\Agenda2027.apk assinado, sem Gradle e sem internet.
+﻿# Gera dist\Agenda.apk assinado, sem Gradle e sem internet.
 #   .\build-android.ps1          usa a sua chave (veja criar-chave.ps1) e pede a senha
-#   .\build-android.ps1 -Teste   gera dist\Agenda2027-teste.apk com uma chave descartável;
-#                                instala ao lado do app definitivo, com outro nome de pacote
-param([string]$Chave = "$env:USERPROFILE\agenda2027-chave.p12", [switch]$Teste)
+#   .\build-android.ps1 -Conferir   só confere se tudo compila, com uma chave descartável; não gera APK
+param([string]$Chave = "$env:USERPROFILE\agenda-chave.p12", [switch]$Conferir)
 $ErrorActionPreference = 'Stop'
 
 $sdk = "$env:LOCALAPPDATA\Android\Sdk"
@@ -34,18 +33,17 @@ $dist = Join-Path $raiz 'dist'
 $t = Join-Path $dist 'android-tmp'
 if (Test-Path $t) { Remove-Item -Recurse -Force $t }
 New-Item -ItemType Directory -Force "$t\classes", "$t\testes", "$t\dex" | Out-Null
-$apk = Join-Path $dist $(if ($Teste) { 'Agenda2027-teste.apk' } else { 'Agenda2027.apk' })
-if (Test-Path $apk) { Remove-Item $apk }
+$apk = Join-Path $dist 'Agenda.apk'
+if (-not $Conferir -and (Test-Path $apk)) { Remove-Item $apk }
 
 try {
     $fontes = @(Get-ChildItem "$raiz\android\src" -Recurse -Filter *.java | ForEach-Object FullName)
     Invoke-Etapa 'javac' "$jdk\javac.exe" (@('-Xlint:all,-options', '-Werror', '--release', '8', '-encoding', 'UTF-8', '-cp', $androidJar, '-d', "$t\classes") + $fontes)
     Invoke-Etapa 'javac (testes)' "$jdk\javac.exe" @('-Xlint:-options', '--release', '8', '-encoding', 'UTF-8', '-cp', "$t\classes", '-d', "$t\testes", "$raiz\android\testes\TesteArmazem.java")
-    Invoke-Etapa 'testes do Armazem' "$jdk\java.exe" @('-Dsun.jnu.encoding=UTF-8', '-cp', "$t\classes;$t\testes", 'local.agenda2027.TesteArmazem', "$t\dados")
+    Invoke-Etapa 'testes do Armazem' "$jdk\java.exe" @('-Dsun.jnu.encoding=UTF-8', '-cp', "$t\classes;$t\testes", 'local.agenda.TesteArmazem', "$t\dados")
 
     Invoke-Etapa 'aapt2 compile' "$bt\aapt2.exe" @('compile', '--dir', "$raiz\android\res", '-o', "$t\res.zip")
     $link = @('link', '-o', "$t\base.apk", '-I', $androidJar, '--manifest', "$raiz\android\AndroidManifest.xml", '-A', "$raiz\web")
-    if ($Teste) { $link += '--rename-manifest-package', 'local.agenda2027.teste' }
     Invoke-Etapa 'aapt2 link' "$bt\aapt2.exe" ($link + "$t\res.zip")
 
     $classes = @(Get-ChildItem "$t\classes" -Recurse -Filter *.class | ForEach-Object FullName)
@@ -59,7 +57,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Não foi possível ler as permissões do APK.' }
     if ($permissoes) { throw "O APK pede permissões e não será gerado: $permissoes" }
 
-    if ($Teste) {
+    if ($Conferir) {
         $Chave = "$t\teste.p12"
         $env:AGENDA_SENHA_CHAVE = [guid]::NewGuid().ToString('N')
         $openssl = 'C:\Program Files\Git\mingw64\bin\openssl.exe'
@@ -67,11 +65,12 @@ try {
         Invoke-Etapa 'openssl' $openssl @('req', '-x509', '-new', '-key', "$t\k.pem", '-passin', 'env:AGENDA_SENHA_CHAVE', '-days', '365', '-subj', '/CN=Teste', '-out', "$t\c.pem")
         Invoke-Etapa 'openssl' $openssl @('pkcs12', '-export', '-inkey', "$t\k.pem", '-in', "$t\c.pem", '-passin', 'env:AGENDA_SENHA_CHAVE', '-passout', 'env:AGENDA_SENHA_CHAVE', '-out', $Chave)
     } else {
-        if (-not (Test-Path $Chave)) { throw "Chave não encontrada: $Chave. Execute antes o criar-chave.ps1, ou use -Teste." }
+        if (-not (Test-Path $Chave)) { throw "Chave não encontrada: $Chave. Execute antes o criar-chave.ps1, ou use -Conferir." }
         $env:AGENDA_SENHA_CHAVE = (New-Object Management.Automation.PSCredential 'x', (Read-Host 'Senha da chave de assinatura' -AsSecureString)).GetNetworkCredential().Password
     }
     Invoke-Etapa 'assinatura' "$jdk\java.exe" @('-jar', "$bt\lib\apksigner.jar", 'sign', '--ks', $Chave, '--ks-type', 'PKCS12', '--ks-pass', 'env:AGENDA_SENHA_CHAVE', '--v4-signing-enabled', 'false', '--out', "$t\assinado.apk", "$t\alinhado.apk")
     Invoke-Etapa 'verificação da assinatura' "$jdk\java.exe" @('-jar', "$bt\lib\apksigner.jar", 'verify', "$t\assinado.apk")
+    if ($Conferir) { Write-Host 'Tudo certo: compila, assina e não pede permissões. Nenhum APK foi gerado.'; return }
     Move-Item "$t\assinado.apk" $apk
 } finally {
     Remove-Item Env:AGENDA_SENHA_CHAVE -ErrorAction SilentlyContinue

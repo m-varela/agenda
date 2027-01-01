@@ -1,4 +1,4 @@
-package local.agenda2027;
+package local.agenda;
 
 import android.app.Activity;
 import android.content.Context;

@@ -1,10 +1,10 @@
-﻿# Gera dist\Agenda2027.exe com o compilador C# que já vem no Windows. Não usa a internet.
+﻿# Gera dist\Agenda.exe com o compilador C# que já vem no Windows. Não usa a internet.
 $ErrorActionPreference = 'Stop'
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { throw "Compilador não encontrado: $csc. Ele faz parte do .NET Framework 4, incluído no Windows." }
 
 $saida = Join-Path $PSScriptRoot 'dist'
-$exe = Join-Path $saida 'Agenda2027.exe'
+$exe = Join-Path $saida 'Agenda.exe'
 New-Item -ItemType Directory -Force $saida | Out-Null
 
 $opcoes = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warnaserror+', '/codepage:65001', '/utf8output',

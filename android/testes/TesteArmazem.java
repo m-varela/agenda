@@ -1,4 +1,4 @@
-package local.agenda2027;
+package local.agenda;
 
 import java.io.File;
 import java.io.IOException;

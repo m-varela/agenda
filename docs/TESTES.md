@@ -5,7 +5,7 @@ arquivos do Android. **O app Android em si só pode ser conferido em um celular.
 
 ## Android
 
-Use primeiro o `Agenda2027-teste.apk`, com dados sem importância.
+Use o `Agenda.apk`.
 
 1. [ ] Ative o modo avião. Instale e abra o app: a tela inicial aparece.
 2. [ ] Em Informações do app > Permissões, nenhuma permissão é listada.

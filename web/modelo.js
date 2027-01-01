@@ -43,8 +43,6 @@ export function validar(d) {
 export const dataLocal = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const dataInicial = (hoje) => (hoje.getFullYear() === 2027 ? dataLocal(hoje) : '2027-01-01');
-
 /** 42 datas (6 semanas), começando no domingo. Mês de 0 a 11. */
 export function gradeDoMes(ano, mes) {
   const inicio = 1 - new Date(ano, mes, 1).getDay();

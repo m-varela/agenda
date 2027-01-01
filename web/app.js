@@ -202,7 +202,7 @@ function entrar({ nome, dados, sessao }) {
   $('nome').textContent = nome;
   $('estado').textContent = '';
   $('busca').value = '';
-  irPara(m.dataInicial(new Date()));
+  irPara(m.dataLocal(new Date()));
   fecharNota();
   tela('calendario');
 }

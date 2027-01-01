@@ -2,13 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as m from '../web/modelo.js';
 
-test('calendário começa no domingo e abre na data certa', () => {
+test('calendário começa no domingo e valida datas', () => {
   const g = m.gradeDoMes(2027, 0);
   assert.equal(g.length, 42);
   assert.equal(g[0], '2026-12-27');
   assert.equal(g[5], '2027-01-01');
-  assert.equal(m.dataInicial(new Date(2027, 4, 9)), '2027-05-09');
-  assert.equal(m.dataInicial(new Date(2026, 4, 9)), '2027-01-01');
   assert.ok(m.dataValida('2028-02-29') && !m.dataValida('2027-02-29') && !m.dataValida('2027-13-01'));
 });
 
