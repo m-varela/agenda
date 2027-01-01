@@ -26,6 +26,8 @@ test('aplicativo Windows de ponta a ponta', { skip: !existsSync(exe) && 'compile
 
   await passo('cria uma agenda e confere a senha', async () => {
     await app.foto('1-inicio');
+    const segunda = spawn(exe, ['--pasta', raiz]); // não pode haver duas janelas na mesma pasta
+    assert.equal(await Promise.race([new Promise((r) => segunda.on('exit', r)), esperar(5000, 'continuou aberta')]), 0);
     await app.botao('Nova agenda');
     await app.campo('nome', 'a/b'); await app.enter(); await erroDoDialogo('Não use');
     await app.campo('nome', 'Família'); await app.campo('senha', 'curta'); await app.campo('senha2', 'outra'); await app.enter(); await erroDoDialogo('diferentes');

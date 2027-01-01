@@ -92,6 +92,7 @@ public final class Principal extends Activity {
         return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    @SuppressWarnings("deprecation") // as alternativas não existem no Android 8
     private void pintar() {
         int cor = Color.parseColor(escuro() ? "#1D2126" : "#FFFFFF");
         Window j = getWindow();

@@ -39,7 +39,7 @@ if (Test-Path $apk) { Remove-Item $apk }
 
 try {
     $fontes = @(Get-ChildItem "$raiz\android\src" -Recurse -Filter *.java | ForEach-Object FullName)
-    Invoke-Etapa 'javac' "$jdk\javac.exe" (@('-Xlint:all,-options,-deprecation', '-Werror', '--release', '8', '-encoding', 'UTF-8', '-cp', $androidJar, '-d', "$t\classes") + $fontes)
+    Invoke-Etapa 'javac' "$jdk\javac.exe" (@('-Xlint:all,-options', '-Werror', '--release', '8', '-encoding', 'UTF-8', '-cp', $androidJar, '-d', "$t\classes") + $fontes)
     Invoke-Etapa 'javac (testes)' "$jdk\javac.exe" @('-Xlint:-options', '--release', '8', '-encoding', 'UTF-8', '-cp', "$t\classes", '-d', "$t\testes", "$raiz\android\testes\TesteArmazem.java")
     Invoke-Etapa 'testes do Armazem' "$jdk\java.exe" @('-Dsun.jnu.encoding=UTF-8', '-cp', "$t\classes;$t\testes", 'local.agenda2027.TesteArmazem', "$t\dados")
 
