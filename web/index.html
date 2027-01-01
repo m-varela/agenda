@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Agenda 2027</title>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-tela="inicio">
+
+<main id="inicio">
+  <h1>Agenda 2027</h1>
+  <p class="suave">Escolha uma agenda para abrir.</p>
+  <ul id="agendas"></ul>
+  <p id="sem-agendas" class="suave" hidden>Ainda não há agendas neste aparelho.</p>
+  <div class="botoes">
+    <button id="criar" class="principal">Nova agenda</button>
+    <button id="importar">Importar arquivo</button>
+  </div>
+  <p class="suave pequeno">O nome da agenda fica visível sem a senha. O conteúdo é criptografado.</p>
+</main>
+
+<div id="agenda">
+  <header>
+    <button id="voltar" aria-label="Voltar">‹</button>
+    <strong id="nome"></strong>
+    <span id="estado" role="status"></span>
+    <input id="busca" type="search" placeholder="Buscar" title="Ctrl+F" aria-label="Buscar" autocomplete="off" spellcheck="false">
+    <button id="opcoes">Opções</button>
+    <button id="bloquear" title="Ctrl+L">Bloquear</button>
+  </header>
+
+  <section id="calendario" aria-label="Calendário">
+    <div class="navegacao">
+      <button data-meses="-12" aria-label="Ano anterior">«</button>
+      <button data-meses="-1" aria-label="Mês anterior">‹</button>
+      <strong id="mes" aria-live="polite"></strong>
+      <button data-meses="1" aria-label="Próximo mês">›</button>
+      <button data-meses="12" aria-label="Próximo ano">»</button>
+    </div>
+    <div id="semana" aria-hidden="true"></div>
+    <div id="dias"></div>
+    <button id="hoje">Hoje</button>
+  </section>
+
+  <section id="lista" aria-label="Anotações">
+    <div class="titulo-lista">
+      <h2 id="titulo-lista"></h2>
+      <button id="nova" class="principal" title="Ctrl+N">Nova anotação</button>
+    </div>
+    <ul id="anotacoes"></ul>
+    <p id="sem-anotacoes" class="suave"></p>
+  </section>
+
+  <section id="nota" aria-label="Editor">
+    <div id="sem-nota" class="suave">Escolha uma anotação ou crie uma nova.</div>
+    <div id="com-nota" hidden>
+      <input id="titulo" placeholder="Título" aria-label="Título" autocomplete="off" spellcheck="false">
+      <div class="campos">
+        <label>Data <input id="data" type="date" min="1900-01-01" max="2199-12-31"></label>
+        <label>Horário <input id="hora" type="time"></label>
+        <button id="excluir-nota" class="perigo">Excluir</button>
+      </div>
+      <div id="barra" role="toolbar" aria-label="Formatação">
+        <button data-cmd="bold" title="Negrito (Ctrl+B)" aria-label="Negrito"><b>N</b></button>
+        <button data-cmd="italic" title="Itálico (Ctrl+I)" aria-label="Itálico"><i>I</i></button>
+        <button data-cmd="h3" title="Subtítulo" aria-label="Subtítulo">T</button>
+        <button data-cmd="insertUnorderedList" title="Lista com marcadores" aria-label="Lista com marcadores">•</button>
+        <button data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada">1.</button>
+        <button data-cmd="tarefas" title="Lista de tarefas" aria-label="Lista de tarefas">☑</button>
+        <button data-cmd="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
+        <button data-cmd="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>
+      </div>
+      <div id="editor"></div>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>

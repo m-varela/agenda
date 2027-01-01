@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light;
+  --fundo: #f6f7f9; --painel: #fff; --texto: #1c2024; --suave: #5f6873; --linha: #dde1e6;
+  --cor: #2459a8; --sobre-cor: #fff; --selecao: #e3ecf9; --perigo: #b3261e;
+  font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema=claro]) {
+    color-scheme: dark;
+    --fundo: #15181c; --painel: #1d2126; --texto: #e7eaee; --suave: #a0a9b4; --linha: #343a42;
+    --cor: #8db6f2; --sobre-cor: #10213a; --selecao: #283a54; --perigo: #ff9d94;
+  }
+}
+:root[data-tema=escuro] {
+  color-scheme: dark;
+  --fundo: #15181c; --painel: #1d2126; --texto: #e7eaee; --suave: #a0a9b4; --linha: #343a42;
+  --cor: #8db6f2; --sobre-cor: #10213a; --selecao: #283a54; --perigo: #ff9d94;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--fundo); color: var(--texto); overflow: hidden; }
+body.oculto > * { visibility: hidden; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.1rem; }
+ul { list-style: none; margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; border: 1px solid var(--linha); border-radius: 8px; background: var(--painel); min-height: 38px; }
+button { padding: 0 14px; cursor: pointer; }
+button:hover { border-color: var(--cor); }
+button.principal { background: var(--cor); border-color: var(--cor); color: var(--sobre-cor); font-weight: 600; }
+button.perigo { color: var(--perigo); }
+input, select { padding: 0 10px; min-width: 0; }
+:focus-visible { outline: 2px solid var(--cor); outline-offset: 1px; }
+.suave { color: var(--suave); }
+.pequeno { font-size: .85rem; }
+.erro { color: var(--perigo); min-height: 1.5em; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#inicio { height: 100%; overflow: auto; max-width: 560px; margin: auto; padding: 8vh 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+#agendas { display: grid; gap: 8px; }
+#agendas li { display: flex; gap: 8px; }
+#agendas .abrir { flex: 1; min-width: 0; min-height: 60px; text-align: left; display: grid; align-content: center; }
+#agendas .abrir strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body:not([data-tela=inicio]) #inicio, body[data-tela=inicio] #agenda { display: none; }
+
+#agenda { height: 100%; display: grid; grid-template: auto minmax(0, auto) minmax(0, 1fr) / 340px minmax(0, 1fr);
+  grid-template-areas: "topo topo" "cal nota" "lista nota"; }
+header { grid-area: topo; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--painel); border-bottom: 1px solid var(--linha); }
+#nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#estado { color: var(--suave); font-size: .85rem; white-space: nowrap; }
+#estado[data-estado=erro] { color: var(--perigo); font-weight: 600; }
+#busca { margin-left: auto; width: 260px; }
+#voltar { display: none; font-size: 1.4rem; }
+
+#calendario { grid-area: cal; padding: 14px; border-right: 1px solid var(--linha); overflow: auto; }
+.navegacao { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.navegacao strong { flex: 1; text-align: center; }
+.navegacao button { padding: 0; width: 38px; }
+#semana, #dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+#semana { color: var(--suave); font-size: .8rem; }
+#dias button { padding: 0; border-color: transparent; background: none; position: relative; }
+#dias button:hover { border-color: var(--linha); }
+#dias .fora { color: var(--suave); opacity: .6; }
+#dias .hoje { border-color: var(--cor); font-weight: 700; }
+#dias [aria-pressed=true] { background: var(--cor); color: var(--sobre-cor); opacity: 1; }
+#dias .tem::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+#hoje { margin-top: 8px; width: 100%; }
+
+#lista { grid-area: lista; padding: 0 14px 14px; border-right: 1px solid var(--linha); overflow: auto; }
+.titulo-lista { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: 0; background: var(--fundo); padding: 8px 0; }
+.titulo-lista button { white-space: nowrap; }
+#anotacoes { display: grid; gap: 6px; }
+#anotacoes button { width: 100%; text-align: left; padding: 8px 12px; display: grid; }
+#anotacoes button > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#anotacoes [aria-current=true] { background: var(--selecao); border-color: var(--cor); }
+
+#nota { grid-area: nota; background: var(--painel); min-width: 0; min-height: 0; }
+#sem-nota { height: 100%; display: grid; place-content: center; padding: 20px; text-align: center; }
+#com-nota { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 0; }
+#titulo { font-size: 1.3rem; font-weight: 600; min-height: 46px; }
+.campos { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.campos .perigo { margin-left: auto; }
+#barra { display: flex; flex-wrap: wrap; gap: 4px; }
+#barra button { padding: 0; width: 42px; }
+#barra [aria-pressed=true] { background: var(--selecao); border-color: var(--cor); }
+#editor { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--linha); margin: 0 -20px; }
+.texto { min-height: 100%; padding: 14px 20px 30px; outline: none; overflow-wrap: anywhere; position: relative; }
+.texto.vazio::before { content: attr(data-dica); color: var(--suave); position: absolute; pointer-events: none; }
+.texto h3 { font-size: 1.15rem; margin: .6em 0 .2em; }
+.texto ul { list-style: disc; padding-left: 28px; }
+.texto ol { padding-left: 28px; margin: 0; }
+.texto ul.tarefas { list-style: none; padding-left: 0; }
+.texto ul.tarefas > li { position: relative; padding: 2px 0 2px 32px; min-height: 28px; }
+.texto ul.tarefas > li::before { content: ""; position: absolute; left: 4px; top: 5px; width: 18px; height: 18px; border: 2px solid var(--suave); border-radius: 4px; cursor: pointer; line-height: 14px; font-size: 14px; text-align: center; }
+.texto ul.tarefas > li[data-feita=true]::before { content: "✓"; background: var(--cor); border-color: var(--cor); color: var(--sobre-cor); }
+.texto ul.tarefas > li[data-feita=true] { color: var(--suave); text-decoration: line-through; }
+
+dialog { border: 1px solid var(--linha); border-radius: 14px; background: var(--painel); color: inherit; width: min(440px, calc(100vw - 24px)); max-height: calc(100% - 24px); padding: 20px; overflow: auto; }
+dialog::backdrop { background: #0008; }
+dialog form { display: grid; gap: 12px; }
+dialog label { display: grid; gap: 4px; }
+dialog small { color: var(--suave); }
+dialog .botoes { justify-content: flex-end; }
+dialog .empilhados { display: grid; justify-content: stretch; }
+dialog.ocupado { cursor: progress; }
+dialog.ocupado button { opacity: .5; pointer-events: none; }
+
+@media (max-width: 760px) {
+  button, input, select, #barra button, .navegacao button { min-height: 44px; }
+  .navegacao button, #barra button, #voltar { min-width: 44px; padding: 0; }
+  #agenda { display: flex; flex-direction: column; }
+  header { flex-wrap: wrap; gap: 6px; padding: 8px; }
+  #nome { flex: 1; }
+  #busca { order: 1; width: 100%; margin: 0; }
+  #calendario, #lista { border: 0; }
+  #calendario, #lista, #nota { flex: 1; min-height: 0; display: none; }
+  body[data-tela=calendario] #calendario, body[data-tela=dia] #lista, body[data-tela=nota] #nota { display: block; }
+  body[data-tela=dia] #voltar, body[data-tela=nota] #voltar { display: block; }
+  body[data-tela=nota] :is(#busca, #opcoes) { display: none; }
+  #com-nota { padding: 10px 12px 0; gap: 8px; }
+  #barra { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; margin: 0 -8px; }
+  #barra button { width: auto; }
+  #editor { margin: 0 -12px; }
+  .texto { padding: 12px 12px 30px; }
+  .texto ul.tarefas > li { min-height: 44px; padding: 10px 0 10px 44px; }
+  .texto ul.tarefas > li::before { top: 13px; left: 10px; }
+  #dias button { min-height: 48px; }
+}
