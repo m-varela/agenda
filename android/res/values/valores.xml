@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nome">Agenda 2027</string>
+  <color name="azul">#2459A8</color>
+  <style name="Tema" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar"/>
+</resources>

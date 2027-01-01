@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sem nenhuma permissão. O build-android.ps1 falha se alguma aparecer. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.agenda2027"
+    android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+  <application
+      android:label="@string/nome"
+      android:icon="@mipmap/icone"
+      android:theme="@style/Tema"
+      android:allowBackup="false"
+      android:fullBackupContent="false"
+      android:dataExtractionRules="@xml/sem_backup"
+      android:usesCleartextTraffic="false">
+    <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false"/>
+    <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true"/>
+    <activity
+        android:name="local.agenda2027.Principal"
+        android:exported="true"
+        android:launchMode="singleTask"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
