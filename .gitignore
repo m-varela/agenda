@@ -1,0 +1,12 @@
+dist/
+.claude/
+*.agenda
+*.bak
+*.tmp
+!testes/exemplo.agenda
+*.p12
+*.pfx
+*.pem
+*.key
+*.jks
+*.keystore

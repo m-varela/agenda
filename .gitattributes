@@ -1,0 +1,4 @@
+* text=auto
+*.agenda binary
+*.dll binary
+*.ico binary
